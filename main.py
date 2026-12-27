@@ -56,8 +56,15 @@ def main():
     movies = clean_data(movies)
     movies, vectors = prepare_data(movies)
     sim = similarity(vectors)
-    movie = input("Enter a movie title: ")
-    recommend(movie, movies, sim)
+    while True:
+        movie = input("Enter a movie title: ")
+        if not movie:
+            print("No movie title entered. Exiting the program.")
+            return
+        if movie not in movies['title'].values:
+            print("Movie not found. Please try again.")
+            continue                                                            
+        recommend(movie, movies, sim)
 
 if __name__ == '__main__':
     main()
