@@ -6,9 +6,13 @@ from sklearn.metrics.pairwise import cosine_similarity
 import os
 import requests
 from dotenv import load_dotenv
+import streamlit as st
 
 load_dotenv()
-API_KEY = os.getenv("TMDB_API_KEY")
+try:
+    API_KEY = st.secrets["TMDB_API_KEY"]
+except Exception:
+    API_KEY = os.getenv("TMDB_API_KEY")
 
 def load_data():
     movies = pd.read_csv('tmdb_5000_movies.csv')
