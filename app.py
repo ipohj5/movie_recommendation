@@ -5,7 +5,11 @@ st.title("Movie Recommendation System")
 movie_title = st.text_input("Enter a movie title:")
 
 if st.button("Recommend"):
+    if not movie_title:
+        st.warning("Please enter a movie title.")
     recommendations = recommend(movie_title)
+    if not recommendations:
+        st.warning("Movie title not found. Please enter a valid movie title.")
     columns = st.columns(5)
     for i, (title, details) in enumerate(recommendations.items()):
         with columns[i]:

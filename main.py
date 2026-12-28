@@ -78,8 +78,10 @@ def recommend(movie):
     movies = load_data()
     movies = clean_data(movies)
     movies, vectors = prepare_data(movies)
-    sim = cosine_similarity(vectors)
+    if movie not in movies['title'].values:
+        return {}
     index = movies[movies['title'] == movie].index[0]
+    sim = cosine_similarity(vectors)
     scores = list(enumerate(sim[index]))
     scores = sorted(scores, reverse=True, key=lambda x: x[1])
     recommendations = {}
