@@ -50,10 +50,18 @@ def prepare_data(movies):
     movies['tags'] = movies['tags'].apply(lambda x: ' '.join(ps.stem(w) for w in x.split()))
 
     cv = CountVectorizer(max_features=5000, stop_words='english')
-    vectors = cv.fit_transform(movies['tags']).toarray()
+    vectors = cv.fit_transform(movies['tags'])
 
     return movies,vectors
 
+@st.cache_resource
+def get_data():
+    movies = load_data()
+    movies = clean_data(movies)
+    movies, vectors = prepare_data(movies)
+    return movies, vectors
+
+@st.cache_data
 def get_movie_details(title):
     r = requests.get(
         "https://api.themoviedb.org/3/search/movie",
@@ -74,22 +82,16 @@ def get_movie_details(title):
         "poster_url": f"https://image.tmdb.org/t/p/w342{poster}" if poster else None,
     }
 
+
 def recommend(movie):
-    movies = load_data()
-    movies = clean_data(movies)
-    movies, vectors = prepare_data(movies)
+    movies, vectors = get_data()
     if movie not in movies['title'].values:
         return {}
     index = movies[movies['title'] == movie].index[0]
-    sim = cosine_similarity(vectors)
-    scores = list(enumerate(sim[index]))
-    scores = sorted(scores, reverse=True, key=lambda x: x[1])
+    sim = cosine_similarity(vectors[index], vectors).flatten()
+    scores = sim.argsort()[::-1]
     recommendations = {}
     for i in scores[1:6]:
-        title = movies.iloc[i[0]].title
-        details = get_movie_details(title)
-        recommendations[title] = details
+        title = movies.iloc[i].title
+        recommendations[title] = get_movie_details(title)
     return recommendations
-
-if __name__ == '__main__':
-    recommend()
